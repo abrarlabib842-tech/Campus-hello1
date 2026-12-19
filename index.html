@@ -103,9 +103,10 @@ function connect(){
     if($("chat").classList.contains("on"))note("Connection lost. Refresh the page.",true);else $("gerr").textContent="Connection lost. Refresh the page."};
 }
 function handle(m){
-  if(m.t==="hello"){$("code").style.display=m.needCode?"block":"none";$("enter").disabled=false;$("enter").textContent="Enter"}
-  else if(m.t==="ready"){show("home")}
-  else if(m.t==="denied"){$("gerr").textContent=m.reason}
+  if(m.t==="hello"){$("code").style.display=(m.needCode&&!$("code").value)?"block":"none";$("enter").disabled=false;$("enter").textContent="Enter";
+    if($("batch").value&&(!m.needCode||$("code").value))gateGo()}
+  else if(m.t==="ready"){try{localStorage.setItem("ch",JSON.stringify({b:$("batch").value,c:$("code").value}))}catch(e){}show("home")}
+  else if(m.t==="denied"){try{localStorage.removeItem("ch")}catch(e){}$("code").style.display="block";$("gerr").textContent=m.reason}
   else if(m.t==="online"){$("online").textContent=m.n+(m.n===1?" person":" people")+" online"}
   else if(m.t==="waiting"){show("wait")}
   else if(m.t==="matched"){
@@ -138,6 +139,11 @@ $("repx").onclick=()=>{$("rep").style.display="none"};
 document.querySelectorAll("#rep [data-r]").forEach(b=>b.onclick=()=>sendWS({t:"report",reason:b.dataset.r}));
 $("form").onsubmit=e=>{e.preventDefault();const t=$("inp").value.trim();if(!t||!inChat)return;$("inp").value="";bubble(t,true);sendWS({t:"msg",text:t})};
 $("inp").oninput=()=>{const n=Date.now();if(inChat&&n-lastTyping>1500){lastTyping=n;sendWS({t:"typing"})}};
+// Easy entry: a link like /?code=SECRET fills the code; the page remembers batch + code after the first visit.
+(function(){let sv=null;try{sv=JSON.parse(localStorage.getItem("ch")||"null")}catch(e){}
+  const c=new URLSearchParams(location.search).get("code");
+  if(sv){$("batch").value=sv.b||"";$("code").value=sv.c||""}
+  if(c)$("code").value=c;})();
 connect();
 </script>
 </body>
