@@ -1,0 +1,9 @@
+{
+  "name": "campus-hello",
+  "version": "1.0.0",
+  "description": "Anonymous 1-to-1 chat for university students",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" }
+}

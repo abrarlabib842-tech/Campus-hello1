@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: campus-hello
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: SALT
+        generateValue: true
+      - key: ACCESS_CODE
+        sync: false
+      - key: BATCH_MIN
+        value: "1"
+      - key: BATCH_MAX
+        value: "70"
